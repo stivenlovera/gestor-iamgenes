@@ -25,6 +25,8 @@ export function App() {
   // Al exportar: true numera los archivos por su posición; false conserva el nombre original.
   const [renameFiles, setRenameFiles] = useState<boolean>(true)
   const [showReminder, setShowReminder] = useState<boolean>(false)
+  // Texto de avance de la exportación ("12/611"); null cuando no se está exportando.
+  const [exportProgress, setExportProgress] = useState<string | null>(null)
 
   // Las tres listas comparten la misma funcionalidad (drag & drop entre ellas,
   // reordenar, previsualizar), así que se accede a cada una por su droppableId
@@ -283,20 +285,26 @@ export function App() {
 
       <div className='col-span-2'>
         <div className='flex items-center gap-3'>
-          <button className='bg-white hover:bg-blue-500 text-blue-700 text-sm font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded'
+          <button className='bg-white hover:bg-blue-500 text-blue-700 text-sm font-semibold hover:text-white py-1 px-3 border border-blue-500 hover:border-transparent rounded disabled:opacity-50 disabled:pointer-events-none'
             type='button'
+            disabled={exportProgress !== null || imagesPublic.length === 0}
             onClick={() => {
-              exportFile(imagesPublic, namePack, renameFiles).then((exported) => {
+              setExportProgress('preparando…')
+              exportFile(imagesPublic, namePack, renameFiles, (done, total) => {
+                setExportProgress(`${done}/${total}`)
+              }).then((exported) => {
                 if (exported) {
                   alert('Exportación completada')
+                } else {
+                  alert('Exportación cancelada: no se generó el ZIP.')
                 }
               }).catch((err) => {
                 console.error('Error exportando el pack', err)
-                alert('No se pudo exportar el ZIP: el pack es demasiado grande para procesarlo en el navegador. Probá exportar en un navegador basado en Chromium (permite guardar el zip directo a disco) o exportá el pack en partes más pequeñas.')
-              })
+                alert(`No se pudo exportar el ZIP:\n\n${(err as Error)?.message ?? err}`)
+              }).finally(() => setExportProgress(null))
             }}
           >
-            Export archivos
+            {exportProgress ? `Exportando ${exportProgress}` : 'Export archivos'}
           </button>
           <label className='flex items-center gap-2 text-white'>
             <input
