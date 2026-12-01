@@ -24,7 +24,8 @@ const TERMS: { en: string, es: string }[] = [
 ]
 
 // Multiplicadores para escalar la resolución (upscale).
-const SCALES = [1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 3]
+// De x1.3 a x3 en pasos de 0.05 (se trabaja en centésimas para evitar decimales como 1.3500000000000001).
+const SCALES = Array.from({ length: (300 - 130) / 5 + 1 }, (_, index) => (130 + index * 5) / 100)
 
 // Resoluciones base predefinidas.
 const PRESETS = [
